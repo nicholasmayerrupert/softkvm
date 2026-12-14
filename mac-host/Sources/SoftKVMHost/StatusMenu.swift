@@ -20,8 +20,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     private func refreshIcon() {
         let connected = AppState.shared.clientName != nil
+        let status = connected
+            ? "SoftKVM — connected to \(AppState.shared.clientName ?? "PC")"
+            : "SoftKVM — waiting for a PC"
         let symbol = connected ? "display.2" : "display"
-        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "SoftKVM") {
+        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: status) {
             image.isTemplate = true
             item.button?.image = image
             item.button?.title = ""
@@ -29,9 +32,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             item.button?.title = "KVM"
         }
         item.button?.appearsDisabled = !connected
-        item.button?.toolTip = connected
-            ? "SoftKVM — connected to \(AppState.shared.clientName ?? "PC")"
-            : "SoftKVM — waiting for a PC"
+        item.button?.setAccessibilityLabel(status)
+        // No tooltip: the menu already shows this, and on macOS 27 a status-item tooltip can get
+        // stuck on screen (other menu-bar apps do it too). Changing toolTip while one is stuck,
+        // as this did on every connect/disconnect, moves it to wherever the pointer is.
+        item.button?.toolTip = nil
     }
 
     // MARK: - Menu
